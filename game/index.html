@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lanterndeep — a maze game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="game" width="1280" height="720" aria-label="Lanterndeep maze game"></canvas>
+  <p id="fallback">Lanterndeep needs JavaScript and a canvas. Open this file in a desktop browser.</p>
+</main>
+<script type="module">
+  import { createGame } from './src/main.js';
+  import { applyShot } from './src/shots.js';
+
+  const canvas = document.getElementById('game');
+  document.getElementById('fallback').remove();
+  const api = createGame(canvas);
+  // A read-only handle for play-testing and debugging in the console.
+  window.__lanterndeep = api;
+
+  // Screenshot states: ?shot=start|play|gate|end&seed=N drives the game to
+  // a deterministic moment for the entry's screenshots. Normal play loads
+  // with no query and starts at the title screen.
+  const params = new URLSearchParams(window.location.search);
+  const shot = params.get('shot');
+  if (shot) {
+    const seed = Number(params.get('seed') || '1');
+    const known = applyShot(api, shot, Number.isFinite(seed) ? seed : 1);
+    document.title = known ? `Lanterndeep — ${shot}` : 'Lanterndeep — a maze game';
+  }
+</script>
+</body>
+</html>
